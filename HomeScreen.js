@@ -1,0 +1,47 @@
+import { View, Text, StyleSheet, FlatList, Pressable } from 'react-native'
+import { useNavigation } from "@react-navigation/native"
+import TripCard from './TripCard';
+
+export default function HomeScreen({ trips }) {
+  const navigation = useNavigation();
+
+  return (
+    <View style={styles.container}>
+      <FlatList
+        data={trips}
+        renderItem={({ item }) => <TripCard trip={item} />}
+        keyExtractor={(item => item.id)}
+        ListEmptyComponent={<Text style={styles.no_items_text}>No trips yet.</Text>}
+      />
+
+      <Pressable
+        onPress={() => navigation.navigate("Move")}
+        style={styles.go_button}
+      >
+        <Text style={{ color: 'white' }}>GO!</Text>
+      </Pressable>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+  },
+  no_items_text: {
+    fontSize: 24,
+    fontWeight: 100,
+    color: 'gray',
+    opacity: 80,
+  },
+  go_button: {
+    position: 'absolute',
+    zIndex: 1,
+    backgroundColor: '#6200ee',
+    borderRadius: 8,
+    width: '90%',
+    height: '8%',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+});
