@@ -1,15 +1,20 @@
-import { View, Text, StyleSheet } from "react-native"
+import { View, Text, StyleSheet, Pressable } from "react-native"
+import { useNavigation } from "@react-navigation/native"
 
-export default function TripCard() {
+export default function TripCard({ trip }) {
+  const navigation = useNavigation();
+
   return (
     <View style={styles.container}>
-      <View style={row}>
-        <Text style={styles.title}>{trip.title}</Text>
-        <Text style={styles.faint_text}>#{trip.id} - {trip.locationName}</Text>
-      </View>
-      <View style={row}>
-        <Text style={styles.faint_text}>{trip.distance}km - {trip.modality}</Text>
-      </View>
+      <Pressable onPress={(trip) => navigation.navigate("Trip", { trip })}>
+        <View style={row}>
+          <Text style={styles.title}>{trip.title}</Text>
+          <Text style={styles.faint_text}>#{trip.id} - {trip.locationName}</Text>
+        </View>
+        <View style={row}>
+          <Text style={styles.faint_text}>{trip.distance}km - {trip.modality}</Text>
+        </View>
+      </Pressable>
     </View>
   );
 }
