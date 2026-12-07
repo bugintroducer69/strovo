@@ -4,8 +4,14 @@ const SECONDS_PER_MINUTE = 60;
 const DEGREES_PER_PI_RADIANS = 180.0;
 
 export class Trip {
-  constructor(title, description, samples, modality, id) {
-    [this.averageSpeedKMH, this.maxSpeedKMH, this.totalDistance] = this.#calculateSpeedDistanceMetrics(samples);
+  constructor(title, description, samples, modality, id, average_speed, max_speed, distance) {
+    if (id == null) {
+      [this.average_speed_kmh, this.max_speed_kmh, this.distance] = this.#calculateSpeedDistanceMetrics(samples);
+    } else {
+      [this.average_speed_kmh, this.max_speed_kmh, this.distance] = [average_speed, max_speed, distance]
+    }
+    // Kind of dirty, but multiple CTORs not well supported
+
     this.title = title;
     this.description = description;
     this.modality = modality;

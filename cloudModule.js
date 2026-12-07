@@ -2,6 +2,7 @@ import { useState } from "react"
 import { supabase } from "./supabaseClient.js"
 import { Alert } from "react-native"
 import { Trip } from './trip.js'
+import { Sample } from "./sample.js"
 
 export function useTrips() {
   const [trips, setTrips] = useState([])
@@ -11,10 +12,26 @@ export function useTrips() {
     setLoading(true)
 
     try {
-      const { data, error } = await supabase.from("trips").select("*")
+      const { data, error } = await supabase
+        .from("Trips")
+        .select("*, TripSamples(latitude, longitude, timestamp)")
 
       if (error) throw error
-      setTrips(data.map((trip) => new Trip(trip)) || [])
+      setTrips(data.map((trip) => new Trip(
+        trip.title,
+        trip.description,
+        trip.TripSamples.map((sample) => new Sample(
+          sample.latitude,
+          sample.longitude,
+          sample.timestamp,
+        )
+        ),
+        trip.modality,
+        trip.id,
+        trip.avg_speed_kmh,
+        trip.max_speed_kmh,
+        trip.distance,
+      ) || []))
     } catch (error) {
       Alert.alert("Error", "Failed to fetch trips")
       console.error(error)
@@ -23,15 +40,15 @@ export function useTrips() {
     }
   }
 
-  async function addSamplesForTrip(trip) {
-    trip.samples.forEach(sample => {
-      sample.tripId = trip.id
+  async function addSamplesForTrip(samples, tripId) {
+    samples.samples.forEach(sample => {
+      sample.tripId = tripId
     })
 
     try {
       const { sampleError } = await supabase
-        .from("samples")
-        .insert(trip.samples)
+        .from("TripSamples")
+        .insert(samples)
 
       if (sampleError) throw sampleError
 
@@ -42,33 +59,32 @@ export function useTrips() {
   }
 
   async function addTrip(trip) {
+    const { samples, ...tripWithoutSamples } = trip // Remove sample list when inserting
     try {
       const { data, error } = await supabase
-        .from("trips")
-        .insert({ trip })
+        .from("Trips")
+        .insert({ tripWithoutSamples })
         .select()
 
       if (error) throw error
 
       if (data) {
+        trip.id = data[0].id
         setTrips((prev) => [...prev, trip])
-        return data[0].id
+        addSamplesForTrip(samples, trip.id)
+        return trip.id
       }
-
-      trip.id = data[0].id
 
     } catch (error) {
       Alert.alert("Error", "Failed to add trip")
       console.error(error)
     }
-
-    addSamplesForTrip(trip)
   }
 
   async function deleteTrip(tripId) {
     try {
       const { error } = await supabase
-        .from("trips")
+        .from("Trips")
         .delete()
         .eq("id", tripId)
 
