@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { supabase } from "./supabaseClient.js";
 import { Alert } from "react-native";
-import Trip from './trip.js'
+import { Trip } from './trip.js'
 
 export function useTrips() {
   const [trips, setTrips] = useState([]);
