@@ -1,4 +1,5 @@
 import { createNativeStackNavigator } from '@react-navigation/native-stack'
+import { NavigationContainer } from '@react-navigation/native'
 import HomeScreen from './HomeScreen'
 import TripScreen from './TripScreen'
 import GoScreen from './GoScreen'
