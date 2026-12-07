@@ -5,7 +5,7 @@ const DEGREES_PER_PI_RADIANS = 180.0;
 
 export class Trip {
   constructor(title, description, samples, modality) {
-    (this.averageSpeedKMH, this.maxSpeedKMH, this.totalDistance) = this.#calculateSpeedDistanceMetrics(samples);
+    [this.averageSpeedKMH, this.maxSpeedKMH, this.totalDistance] = this.#calculateSpeedDistanceMetrics(samples);
     this.title = title;
     this.description = description;
     this.modality = modality;
