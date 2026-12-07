@@ -24,6 +24,10 @@ export function useTrips() {
   }
 
   async function addSamplesForTrip(trip) {
+    trip.samples.forEach(sample => {
+      sample.tripId = trip.id
+    });
+
     try {
       const { sampleError } = await supabase
         .from("samples")
@@ -39,14 +43,9 @@ export function useTrips() {
 
   async function addTrip(trip) {
     try {
-      addSamplesForTrip(trip)
-
       const { data, error } = await supabase
         .from("trips")
-        .insert({
-          latitude,
-          longitude,
-        })
+        .insert({ trip })
         .select();
 
       if (error) throw error;
@@ -56,10 +55,14 @@ export function useTrips() {
         return data[0].id;
       }
 
+      trip.id = data[0].id
+
     } catch (error) {
       Alert.alert("Error", "Failed to add trip");
       console.error(error);
     }
+
+    addSamplesForTrip(trip)
   }
 
   async function deleteTrip(tripId) {
