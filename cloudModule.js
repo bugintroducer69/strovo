@@ -1,42 +1,42 @@
-import { useState } from "react";
-import { supabase } from "./supabaseClient.js";
-import { Alert } from "react-native";
+import { useState } from "react"
+import { supabase } from "./supabaseClient.js"
+import { Alert } from "react-native"
 import { Trip } from './trip.js'
 
 export function useTrips() {
-  const [trips, setTrips] = useState([]);
-  const [loading, setLoading] = useState(false);
+  const [trips, setTrips] = useState([])
+  const [loading, setLoading] = useState(false)
 
   async function fetchTrips() {
-    setLoading(true);
+    setLoading(true)
 
     try {
-      const { data, error } = await supabase.from("trips").select("*");
+      const { data, error } = await supabase.from("trips").select("*")
 
-      if (error) throw error;
-      setTrips(data.map((trip) => new Trip(trip)) || []);
+      if (error) throw error
+      setTrips(data.map((trip) => new Trip(trip)) || [])
     } catch (error) {
-      Alert.alert("Error", "Failed to fetch trips");
-      console.error(error);
+      Alert.alert("Error", "Failed to fetch trips")
+      console.error(error)
     } finally {
-      setLoading(false);
+      setLoading(false)
     }
   }
 
   async function addSamplesForTrip(trip) {
     trip.samples.forEach(sample => {
       sample.tripId = trip.id
-    });
+    })
 
     try {
       const { sampleError } = await supabase
         .from("samples")
-        .insert(trip.samples);
+        .insert(trip.samples)
 
-      if (sampleError) throw sampleError;
+      if (sampleError) throw sampleError
 
     } catch (sampleError) {
-      Alert.alert("Error", "Failed to add samples for the trip");
+      Alert.alert("Error", "Failed to add samples for the trip")
       console.error(sampleError)
     }
   }
@@ -46,20 +46,20 @@ export function useTrips() {
       const { data, error } = await supabase
         .from("trips")
         .insert({ trip })
-        .select();
+        .select()
 
-      if (error) throw error;
+      if (error) throw error
 
       if (data) {
-        setTrips((prev) => [...prev, trip]);
-        return data[0].id;
+        setTrips((prev) => [...prev, trip])
+        return data[0].id
       }
 
       trip.id = data[0].id
 
     } catch (error) {
-      Alert.alert("Error", "Failed to add trip");
-      console.error(error);
+      Alert.alert("Error", "Failed to add trip")
+      console.error(error)
     }
 
     addSamplesForTrip(trip)
@@ -70,13 +70,13 @@ export function useTrips() {
       const { error } = await supabase
         .from("trips")
         .delete()
-        .eq("id", tripId);
+        .eq("id", tripId)
 
-      if (error) throw error;
-      setTrips((prev) => prev.filter((m) => m.id !== tripId));
+      if (error) throw error
+      setTrips((prev) => prev.filter((m) => m.id !== tripId))
     } catch (error) {
-      Alert.alert("Error", "Failed to delete trip");
-      console.error(error);
+      Alert.alert("Error", "Failed to delete trip")
+      console.error(error)
     }
   }
 
@@ -86,5 +86,5 @@ export function useTrips() {
     fetchTrips,
     addTrip,
     deleteTrip,
-  };
+  }
 }
