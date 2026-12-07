@@ -1,20 +1,35 @@
 import { StyleSheet, Text, View } from 'react-native'
 import MapView, { Polyline } from 'react-native-maps'
 
-export default function TripScreen({ trip }) {
-  const timestamps = trip.samples.map((s) => s.timestamp)
-  const elapsedMs = Math.max(timestamps) - Math.min(timestamps)
+export default function TripScreen({ route }) {
+  const trip = route.params.trip;
+
+  const coordinates = (trip.samples ?? []).map((sample) => ({
+    latitude: Number(sample.latitude),
+    longitude: Number(sample.longitude),
+  }))
+
+  console.log(trip)
+  const timestamps = trip.samples.map((s) => Date.parse(s.timestamp))
+  const validTimestamps = timestamps.filter(Number.isFinite)
+
+  const elapsedMs =
+    validTimestamps.length >= 2
+      ? Math.max(...validTimestamps) - Math.min(...validTimestamps)
+      : 0
+
   const totalSeconds = Math.floor(elapsedMs / 1000)
+
   const timeText = [
     Math.floor(totalSeconds / 3600),
     Math.floor((totalSeconds % 3600) / 60),
     totalSeconds % 60,
   ]
-    .map((time) => String(time).padStart(2, '0'))
-    .join(':')
+    .map((time) => String(time).padStart(2, "0"))
+    .join(":")
 
   const distanceText =
-    Number(trip.totalDistance).toFixed(3) + 'km'
+    Number(trip.distance).toFixed(2) + 'km'
 
   return (
     <View style={styles.screen}>
@@ -59,11 +74,11 @@ export default function TripScreen({ trip }) {
           />
           <SummaryPanel
             label="Avg. speed"
-            value={`${Number(trip.averageSpeedKMH).toFixed(3)} km/h`}
+            value={`${Number(trip.average_speed_kmh).toFixed(3)} km/h`}
           />
           <SummaryPanel
             label="Max speed"
-            value={`${Number(trip.maxSpeedKMH).toFixed(3)}`}
+            value={`${Number(trip.max_speed_kmh).toFixed(3)}`}
           />
         </View>
 
@@ -149,6 +164,6 @@ const styles = StyleSheet.create({
   headerText: {
     fontSize: 24,
     fontWeight: '900',
-    color: '#D3D3D3',
+    color: '#000000',
   }
 })
