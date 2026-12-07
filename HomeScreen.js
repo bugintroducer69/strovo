@@ -2,9 +2,19 @@ import { View, Text, StyleSheet, FlatList, Pressable } from 'react-native'
 import { useNavigation } from "@react-navigation/native"
 import TripCard from './TripCard';
 import AuthGate from './AuthGate';
+import { useTrips } from './cloudModule';
+import { useEffect } from 'react';
 
-export default function HomeScreen({ trips }) {
+export default function HomeScreen() {
   const navigation = useNavigation();
+
+  const { trips, loading, fetchTrips } = useTrips()
+
+  useEffect(() => {
+    fetchTrips()
+  }, [])
+
+  if (loading) return <Text>Loading…</Text>
 
   return (
     <AuthGate>
