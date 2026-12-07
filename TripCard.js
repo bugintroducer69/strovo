@@ -6,7 +6,7 @@ export default function TripCard({ trip }) {
 
   return (
     <View style={styles.container}>
-      <Pressable onPress={(trip) => navigation.navigate("Trip", { trip: trip })}>
+      <Pressable onPress={() => navigation.navigate("Trip", { trip })}>
         <View style={styles.row}>
           <Text style={styles.title}>{trip.title}</Text>
           <Text style={styles.faint_text}> #{trip.id}</Text>
