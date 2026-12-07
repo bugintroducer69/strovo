@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { supabase } from "./supabaseClient.js";
 import { Alert } from "react-native";
-import { File } from "expo-file-system";
+import Trip from './trip.js'
 
 export function useTrips() {
   const [trips, setTrips] = useState([]);
@@ -14,7 +14,7 @@ export function useTrips() {
       const { data, error } = await supabase.from("trips").select("*");
 
       if (error) throw error;
-      setTrips(data || []);
+      setTrips(data.map((trip) => new Trip(trip)) || []);
     } catch (error) {
       Alert.alert("Error", "Failed to fetch trips");
       console.error(error);
@@ -23,8 +23,24 @@ export function useTrips() {
     }
   }
 
-  async function addTrip(latitude, longitude) {
+  async function addSamplesForTrip(trip) {
     try {
+      const { sampleError } = await supabase
+        .from("samples")
+        .insert(trip.samples);
+
+      if (sampleError) throw sampleError;
+
+    } catch (sampleError) {
+      Alert.alert("Error", "Failed to add samples for the trip");
+      console.error(sampleError)
+    }
+  }
+
+  async function addTrip(trip) {
+    try {
+      addSamplesForTrip(trip)
+
       const { data, error } = await supabase
         .from("trips")
         .insert({
@@ -34,10 +50,12 @@ export function useTrips() {
         .select();
 
       if (error) throw error;
+
       if (data) {
-        setTrips((prev) => [...prev, data[0]]);
+        setTrips((prev) => [...prev, trip]);
         return data[0].id;
       }
+
     } catch (error) {
       Alert.alert("Error", "Failed to add trip");
       console.error(error);
@@ -46,13 +64,6 @@ export function useTrips() {
 
   async function deleteTrip(tripId) {
     try {
-      const trip = trips.find((m) => m.id === tripId);
-
-      if (trip?.path_to_photo) {
-        const photoPath = trip.path_to_photo.split("/").pop();
-        await supabase.storage.from("images").remove([photoPath || ""]);
-      }
-
       const { error } = await supabase
         .from("trips")
         .delete()
