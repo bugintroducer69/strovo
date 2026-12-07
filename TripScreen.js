@@ -9,7 +9,6 @@ export default function TripScreen({ route }) {
     longitude: Number(sample.longitude),
   }))
 
-  console.log(trip)
   const timestamps = trip.samples.map((s) => Date.parse(s.timestamp))
   const validTimestamps = timestamps.filter(Number.isFinite)
 
