@@ -17,21 +17,22 @@ export function useTrips() {
         .select("*, TripSamples(latitude, longitude, timestamp)")
 
       if (error) throw error
-      setTrips(data.map((trip) => new Trip(
+      const parsedTrips = (data ?? []).map((trip) => new Trip(
         trip.title,
         trip.description,
-        trip.TripSamples.map((sample) => new Sample(
+        (trip.TripSamples ?? []).map((sample) => new Sample(
           sample.latitude,
           sample.longitude,
           sample.timestamp,
-        )
-        ),
+        )),
         trip.modality,
         trip.id,
         trip.avg_speed_kmh,
         trip.max_speed_kmh,
         trip.distance,
-      ) || []))
+      ))
+
+      setTrips(parsedTrips)
     } catch (error) {
       Alert.alert("Error", "Failed to fetch trips")
       console.error(error)
