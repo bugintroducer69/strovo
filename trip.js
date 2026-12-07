@@ -25,7 +25,7 @@ export class Trip {
         MINUTES_PER_HOUR;
       averageSpeedKMH += (speedKMH / (samples.length - 1));
       maxSpeedKMH = speedKMH > maxSpeedKMH ? speedKMH : maxSpeedKMH;
-      totalDistance += distanceM;
+      totalDistance += distanceKM;
     }
 
     return (averageSpeedKMH, maxSpeedKMH, totalDistance);
