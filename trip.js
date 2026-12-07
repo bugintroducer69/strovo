@@ -12,7 +12,6 @@ export class Trip {
     this.samples = samples;
   }
 
-  // Returns (average speed, max speed, total distance).
   #calculateSpeedDistanceMetrics(samples) {
     let averageSpeedKMH = 0;
     let maxSpeedKMH = 0;
