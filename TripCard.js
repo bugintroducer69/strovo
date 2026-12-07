@@ -6,12 +6,12 @@ export default function TripCard({ trip }) {
 
   return (
     <View style={styles.container}>
-      <Pressable onPress={(trip) => navigation.navigate("Trip", { trip })}>
-        <View style={row}>
+      <Pressable onPress={(trip) => navigation.navigate("Trip", { trip: trip })}>
+        <View style={styles.row}>
           <Text style={styles.title}>{trip.title}</Text>
-          <Text style={styles.faint_text}>#{trip.id} - {trip.locationName}</Text>
+          <Text style={styles.faint_text}> #{trip.id}</Text>
         </View>
-        <View style={row}>
+        <View style={styles.row}>
           <Text style={styles.faint_text}>{trip.distance}km - {trip.modality}</Text>
         </View>
       </Pressable>
@@ -21,7 +21,7 @@ export default function TripCard({ trip }) {
 
 const styles = StyleSheet.create({
   title: {
-    fontSize: 24,
+    fontSize: 18,
     fontWeight: 700,
   },
   faint_text: {
@@ -32,9 +32,13 @@ const styles = StyleSheet.create({
   row: {
     flex: 1,
     flexDirection: 'row',
+    alignItems: 'center',
   },
   container: {
     flex: 1,
     flexDirection: 'column',
+    padding: 8,
+    backgroundColor: 'white',
+    borderRadius: 4,
   },
 });
