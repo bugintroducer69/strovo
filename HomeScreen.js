@@ -1,26 +1,29 @@
 import { View, Text, StyleSheet, FlatList, Pressable } from 'react-native'
 import { useNavigation } from "@react-navigation/native"
 import TripCard from './TripCard';
+import AuthGate from './AuthGate';
 
 export default function HomeScreen({ trips }) {
   const navigation = useNavigation();
 
   return (
-    <View style={styles.container}>
-      <FlatList
-        data={trips}
-        renderItem={({ item }) => <TripCard trip={item} />}
-        keyExtractor={(item => item.id)}
-        ListEmptyComponent={<Text style={styles.no_items_text}>No trips yet.</Text>}
-      />
+    <AuthGate>
+      <View style={styles.container}>
+        <FlatList
+          data={trips}
+          renderItem={({ item }) => <TripCard trip={item} />}
+          keyExtractor={(item => item.id)}
+          ListEmptyComponent={<Text style={styles.no_items_text}>No trips yet.</Text>}
+        />
 
-      <Pressable
-        onPress={() => navigation.navigate("Move")}
-        style={styles.go_button}
-      >
-        <Text style={{ color: 'white' }}>GO!</Text>
-      </Pressable>
-    </View>
+        <Pressable
+          onPress={() => navigation.navigate("Move")}
+          style={styles.go_button}
+        >
+          <Text style={{ color: 'white' }}>GO!</Text>
+        </Pressable>
+      </View>
+    </AuthGate>
   );
 }
 
