@@ -1,6 +1,7 @@
 export class Sample {
-  constructor(position, time) {
-    this.position = position;
-    this.time = time;
+  constructor(latitude, longitude, timestamp) {
+    this.latitude = latitude;
+    this.longitude = longitude;
+    this.time = timestamp;
   }
 }
