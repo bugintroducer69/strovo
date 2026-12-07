@@ -36,6 +36,8 @@ const styles = StyleSheet.create({
   },
   go_button: {
     position: 'absolute',
+    bottom: 0,
+    alignSelf: 'center',
     zIndex: 1,
     backgroundColor: '#6200ee',
     borderRadius: 8,
